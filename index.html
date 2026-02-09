@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROS Innovator Database | Patron Beta</title>
+    <meta name="description" content="The Rational Optimist Society's curated database of frontier technology companies — exclusively for ROS Patrons.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23ff6b2c' rx='20' width='100' height='100'/><text x='50' y='68' font-size='48' font-weight='bold' text-anchor='middle' fill='black'>ROS</text></svg>">
+    <meta name="theme-color" content="#ff6b2c">
+    <meta property="og:title" content="ROS Innovator Database | Patron Beta">
+    <meta property="og:description" content="Explore 400+ frontier technology companies building the future. Exclusive access for ROS Patrons.">
+    <meta property="og:type" content="website">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-brand">
+            <div class="nav-logo">ROS</div>
+            <span class="nav-title">INNOVATOR DATABASE</span>
+            <span class="nav-beta">PATRON BETA</span>
+        </div>
+        <div class="nav-links">
+            <a href="#map" class="nav-link active">Map</a>
+            <a href="#companies" class="nav-link">Companies</a>
+            <a href="#sectors" class="nav-link">Sectors</a>
+            <a href="#funding" class="nav-link">Funding</a>
+            <a href="investors.html" class="nav-link">Investors</a>
+            <a href="innovators-league.html" class="nav-link nav-league">
+                <span class="league-icon">🏆</span>
+                Innovators League
+            </a>
+        </div>
+        <button class="mobile-menu-btn" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- Hero Section with Map as Focal Point -->
+    <header class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">🔒 PATRON EXCLUSIVE</div>
+            <h1 class="hero-title">ROS Innovator Database</h1>
+            <p class="hero-subtitle">Explore the frontier technology companies shaping our future. Click any pin to dive deep.</p>
+            <div class="hero-stats">
+                <div class="stat">
+                    <span class="stat-number" id="company-count">0</span>
+                    <span class="stat-label">Companies</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat">
+                    <span class="stat-number" id="sector-count">0</span>
+                    <span class="stat-label">Sectors</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat">
+                    <span class="stat-number" id="funding-count">$0B+</span>
+                    <span class="stat-label">Tracked Funding</span>
+                </div>
+            </div>
+            <div class="scroll-cta" onclick="document.getElementById('map').scrollIntoView({behavior: 'smooth'})">
+                <span>Explore the map below</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 5v14M19 12l-7 7-7-7"/>
+                </svg>
+            </div>
+        </div>
+    </header>
+
+    <!-- Interactive Map — The Focal Point -->
+    <section id="map" class="map-section">
+        <div class="map-container">
+            <div class="map-controls">
+                <div class="map-filters">
+                    <button class="map-filter active" data-filter="all">All Companies</button>
+                    <button class="map-filter" data-filter="Defense & Security">🛡️ Defense</button>
+                    <button class="map-filter" data-filter="Space & Aerospace">🚀 Space</button>
+                    <button class="map-filter" data-filter="Nuclear Energy">⚛️ Nuclear</button>
+                    <button class="map-filter" data-filter="AI & Software">🤖 AI</button>
+                    <button class="map-filter" data-filter="Robotics & Manufacturing">🏭 Robotics</button>
+                </div>
+                <div class="map-search">
+                    <input type="text" id="map-search" placeholder="Search companies...">
+                </div>
+            </div>
+            <div id="map-view"></div>
+            <div class="map-legend">
+                <div class="legend-title">Sectors</div>
+                <div class="legend-items" id="map-legend"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Beta Notice -->
+    <section class="beta-notice">
+        <div class="container">
+            <div class="beta-content">
+                <span class="beta-icon">🧪</span>
+                <div class="beta-text">
+                    <strong>Welcome to the Patron Beta!</strong>
+                    <p>This is an early version of the ROS Innovator Database. Stephen built this for his own research, and we're excited to share it with Patrons first. Expect bugs — and please help us make it better!</p>
+                </div>
+                <a href="mailto:feedback@rationaloptimistsociety.com" class="beta-feedback-btn">Send Feedback</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Companies Section -->
+    <section id="companies" class="companies-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>All Companies</h2>
+                <p>Browse the complete database of frontier technology companies.</p>
+            </div>
+            <div class="companies-controls">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                    </svg>
+                    <input type="text" id="company-search" placeholder="Search by name, sector, or location...">
+                </div>
+                <div class="filter-controls">
+                    <select id="sector-filter" class="filter-select">
+                        <option value="all">All Sectors</option>
+                    </select>
+                    <select id="stage-filter" class="filter-select">
+                        <option value="all">All Stages</option>
+                        <option value="Seed">Seed</option>
+                        <option value="Series A">Series A</option>
+                        <option value="Series B">Series B</option>
+                        <option value="Series C">Series C+</option>
+                        <option value="Growth">Growth</option>
+                    </select>
+                    <select id="sort-filter" class="filter-select">
+                        <option value="name">Sort: A-Z</option>
+                        <option value="funding">Sort: Funding</option>
+                        <option value="recent">Sort: Recently Added</option>
+                    </select>
+                </div>
+            </div>
+            <div class="companies-count">
+                <span id="results-count">0</span> companies
+            </div>
+            <div class="companies-grid" id="companies-grid"></div>
+        </div>
+    </section>
+
+    <!-- Sectors Section -->
+    <section id="sectors" class="sectors-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Sectors</h2>
+                <p>Frontier technology organized by category.</p>
+            </div>
+            <div class="sectors-grid" id="sectors-grid"></div>
+        </div>
+    </section>
+
+    <!-- Funding Section -->
+    <section id="funding" class="funding-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Recent Funding</h2>
+                <p>The latest funding rounds across frontier tech.</p>
+            </div>
+            <div class="funding-grid" id="funding-grid"></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="footer-logo">ROS</div>
+                    <p>Rational Optimist Society</p>
+                    <p class="footer-note">This database is for ROS Patrons only. Thank you for your support.</p>
+                </div>
+                <div class="footer-links">
+                    <a href="mailto:feedback@rationaloptimistsociety.com">Send Feedback</a>
+                    <a href="innovators-league.html">Innovators League</a>
+                    <a href="investors.html">Investors</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Rational Optimist Society. Patron Beta v1.0</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Company Modal -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal">
+            <button class="modal-close" id="modal-close">&times;</button>
+            <div class="modal-body" id="modal-body"></div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investors | ROS Innovator Database</title>
+    <meta name="description" content="The VCs and investors funding frontier technology. Track who's backing the companies building the future.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-brand">
+            <div class="nav-logo">ROS</div>
+            <span class="nav-title">INNOVATOR DATABASE</span>
+            <span class="nav-beta">PATRON BETA</span>
+        </div>
+        <div class="nav-links">
+            <a href="index.html" class="nav-link">← Back to Database</a>
+            <a href="#investors" class="nav-link active">Investors</a>
+        </div>
+        <button class="mobile-menu-btn" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- Hero -->
+    <header class="investors-hero">
+        <div class="container">
+            <h1>The Investors</h1>
+            <p>The VCs, family offices, and angels funding frontier technology</p>
+        </div>
+    </header>
+
+    <!-- Investors Grid -->
+    <section id="investors" class="investors-section">
+        <div class="container">
+            <div class="investors-controls">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                    </svg>
+                    <input type="text" id="investor-search" placeholder="Search investors...">
+                </div>
+                <div class="filter-controls">
+                    <select id="sector-focus-filter" class="filter-select">
+                        <option value="all">All Sectors</option>
+                    </select>
+                </div>
+            </div>
+            <div class="investors-count">
+                <span id="investor-count">0</span> investors
+            </div>
+            <div class="investors-grid" id="investors-grid"></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="footer-logo">ROS</div>
+                    <p>Rational Optimist Society</p>
+                </div>
+                <div class="footer-links">
+                    <a href="index.html">Database</a>
+                    <a href="innovators-league.html">Innovators League</a>
+                    <a href="mailto:feedback@rationaloptimistsociety.com">Feedback</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Rational Optimist Society. Patron Beta v1.0</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="data.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      initInvestors();
+      initInvestorSearch();
+    });
+
+    function initInvestors() {
+      if (typeof VC_FIRMS === 'undefined') return;
+
+      renderInvestors(VC_FIRMS);
+
+      // Populate sector filter
+      const sectorFilter = document.getElementById('sector-focus-filter');
+      if (sectorFilter && typeof SECTORS !== 'undefined') {
+        Object.keys(SECTORS).sort().forEach(sector => {
+          const opt = document.createElement('option');
+          opt.value = sector;
+          opt.textContent = sector;
+          sectorFilter.appendChild(opt);
+        });
+
+        sectorFilter.addEventListener('change', applyInvestorFilters);
+      }
+    }
+
+    function renderInvestors(investors) {
+      const grid = document.getElementById('investors-grid');
+      const countEl = document.getElementById('investor-count');
+      if (!grid) return;
+
+      if (countEl) {
+        countEl.textContent = investors.length;
+      }
+
+      const cardsHTML = investors.map((firm, index) => {
+        const portfolioCount = firm.portfolioCompanies?.length || 0;
+        const sectors = firm.sectorFocus?.slice(0, 3) || [];
+
+        return `
+          <div class="investor-card" style="animation-delay: ${index * 0.03}s">
+            <div class="investor-header">
+              <div class="investor-name">${firm.name}</div>
+              <div class="investor-aum">${firm.aum || ''}</div>
+            </div>
+            <p class="investor-thesis">${truncate(firm.thesis, 150)}</p>
+            <div class="investor-meta">
+              <div class="investor-hq">📍 ${firm.hq || 'Unknown'}</div>
+              <div class="investor-portfolio">📊 ${portfolioCount} companies tracked</div>
+            </div>
+            <div class="investor-sectors">
+              ${sectors.map(s => `<span class="investor-sector-tag">${s}</span>`).join('')}
+            </div>
+            ${firm.keyPartners?.length > 0 ? `
+              <div class="investor-partners">
+                <span class="partners-label">Key Partners:</span>
+                ${firm.keyPartners.slice(0, 3).join(', ')}
+              </div>
+            ` : ''}
+            ${firm.portfolioCompanies?.length > 0 ? `
+              <div class="investor-portfolio-preview">
+                <span class="portfolio-label">Notable Portfolio:</span>
+                <div class="portfolio-chips">
+                  ${firm.portfolioCompanies.slice(0, 5).map(c => `<span class="portfolio-chip">${c}</span>`).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      grid.innerHTML = cardsHTML;
+    }
+
+    function initInvestorSearch() {
+      const searchInput = document.getElementById('investor-search');
+      if (searchInput) {
+        searchInput.addEventListener('input', debounce(applyInvestorFilters, 200));
+      }
+    }
+
+    function applyInvestorFilters() {
+      const searchTerm = document.getElementById('investor-search')?.value.toLowerCase() || '';
+      const sectorValue = document.getElementById('sector-focus-filter')?.value || 'all';
+
+      let filtered = [...VC_FIRMS];
+
+      if (searchTerm) {
+        filtered = filtered.filter(f => {
+          const searchStr = `${f.name} ${f.thesis} ${f.hq} ${(f.keyPartners || []).join(' ')}`.toLowerCase();
+          return searchStr.includes(searchTerm);
+        });
+      }
+
+      if (sectorValue !== 'all') {
+        filtered = filtered.filter(f => f.sectorFocus?.includes(sectorValue));
+      }
+
+      renderInvestors(filtered);
+    }
+
+    function truncate(str, length) {
+      if (!str) return '';
+      return str.length > length ? str.substring(0, length) + '...' : str;
+    }
+
+    function debounce(func, wait) {
+      let timeout;
+      return function executedFunction(...args) {
+        const later = () => {
+          clearTimeout(timeout);
+          func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+      };
+    }
+    </script>
+
+    <style>
+    .investors-hero {
+      padding: 120px 24px 60px;
+      text-align: center;
+      background: linear-gradient(180deg, var(--bg) 0%, var(--bg-secondary) 100%);
+    }
+
+    .investors-hero h1 {
+      font-family: var(--font-display);
+      font-size: 42px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .investors-hero p {
+      font-size: 18px;
+      color: var(--text-muted);
+    }
+
+    .investors-section {
+      padding: 40px 0 80px;
+      background: var(--bg);
+    }
+
+    .investors-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .investors-count {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .investors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 20px;
+    }
+
+    .investor-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: all 0.2s;
+      animation: slideUp 0.3s ease both;
+    }
+
+    .investor-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .investor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .investor-name {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .investor-aum {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      padding: 4px 10px;
+      background: var(--accent-dim);
+      border-radius: 6px;
+    }
+
+    .investor-thesis {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .investor-meta {
+      display: flex;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .investor-sectors {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .investor-sector-tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      background: var(--bg-tertiary);
+      border-radius: 4px;
+      color: var(--text-secondary);
+    }
+
+    .investor-partners {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .partners-label {
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .investor-portfolio-preview {
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .portfolio-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .portfolio-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .portfolio-chip {
+      font-size: 12px;
+      padding: 4px 10px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text-secondary);
+    }
+
+    @media (max-width: 768px) {
+      .investors-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .investors-controls {
+        flex-direction: column;
+      }
+    }
+    </style>
+</body>
+</html>
